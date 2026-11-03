@@ -55,7 +55,7 @@ class DQN(nn.Module):
 
 class AtariPreprocessor:
     """
-    (Task 1 CartPole 直接使用原始 4 維狀態向量，不需影像灰階縮放)。
+    (Task 1 CartPole 直接使用原始 4 維狀態向量)。
     """
     def __init__(self, frame_stack: int = 4):
         self.frame_stack = frame_stack
