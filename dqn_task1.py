@@ -312,7 +312,7 @@ if __name__ == "__main__":
     parser.add_argument("--env-name", type=str, default="CartPole-v1")
     parser.add_argument("--save-dir", type=str, default="./results/task1_cartpole")
     parser.add_argument("--student-id", type=str, default="", help="Student ID for auto-saving LAB5_{ID}_task1.pt")
-    parser.add_argument("--wandb-project", type=str, default="DLP-Lab5-DQN-CartPole")
+    parser.add_argument("--wandb-project", type=str, default="DLP-Lab5-DQN")
     parser.add_argument("--wandb-run-name", type=str, default="cartpole-vanilla-dqn")
     parser.add_argument("--wandb-mode", type=str, default="online", choices=["online", "offline", "disabled"])
     parser.add_argument("--seed", type=int, default=42)

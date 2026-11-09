@@ -197,9 +197,9 @@ class DQNAgent:
     def run(self, episodes: int = 5000):
         start_time = time.time()
         for ep in range(episodes):
-            if self.max_env_steps > 0 and self.env_count >= self.max_env_steps:
-                print(f"Reached max_env_steps ({self.max_env_steps}). Stopping training.")
-                break
+            # if self.max_env_steps > 0 and self.env_count >= self.max_env_steps:
+            #     print(f"Reached max_env_steps ({self.max_env_steps}). Stopping training.")
+            #     break
 
             obs, _ = self.env.reset()
             state = self.preprocessor.reset(obs)
@@ -226,15 +226,15 @@ class DQNAgent:
                         self.train()
 
                 # 定期依環境步數執行 20 回合評估
-                if self.eval_every_steps > 0 and self.env_count % self.eval_every_steps == 0:
-                    eval_reward = self.evaluate(num_episodes=self.eval_episodes)
-                    self._save_if_best(eval_reward)
-                    print(f"[StepEval] Ep: {ep} Step: {self.env_count} Eval Reward ({self.eval_episodes} eps): {eval_reward:.2f} Best: {self.best_reward:.2f}")
-                    wandb.log({
-                        "Env Step Count": self.env_count,
-                        "Update Count": self.train_count,
-                        "Eval Reward": eval_reward
-                    })
+                # if self.eval_every_steps > 0 and self.env_count % self.eval_every_steps == 0:
+                #     eval_reward = self.evaluate(num_episodes=self.eval_episodes)
+                #     self._save_if_best(eval_reward)
+                #     print(f"[StepEval] Ep: {ep} Step: {self.env_count} Eval Reward ({self.eval_episodes} eps): {eval_reward:.2f} Best: {self.best_reward:.2f}")
+                #     wandb.log({
+                #         "Env Step Count": self.env_count,
+                #         "Update Count": self.train_count,
+                #         "Eval Reward": eval_reward
+                #     })
 
                 if self.env_count % 1000 == 0:
                     sps = self.env_count / max(1e-5, time.time() - start_time)
@@ -253,8 +253,8 @@ class DQNAgent:
                         ########## END OF YOUR CODE ##########
                     })
 
-                if self.max_env_steps > 0 and self.env_count >= self.max_env_steps:
-                    break
+                # if self.max_env_steps > 0 and self.env_count >= self.max_env_steps:
+                #     break
 
             print(f"[Eval] Ep: {ep} Total Reward: {total_reward} SC: {self.env_count} UC: {self.train_count} Eps: {self.epsilon:.4f}")
             wandb.log({
@@ -285,28 +285,25 @@ class DQNAgent:
 
     def evaluate(self, num_episodes: int = 20, base_seed: int = 0) -> float:
         """
-        對齊 `test_model.py` 的評估方式：使用獨立預處理器與 seed 0 ~ 19 執行 20 回合測試並回傳平均獎勵。
+        對齊 `test_model.py` 的評估方式：使用 seed 0 ~ 19 執行 20 回合測試並回傳平均獎勵。
         """
         self.q_net.eval()
-        eval_preprocessor = AtariPreprocessor(frame_stack=4)
         rewards = []
-
         for ep in range(num_episodes):
             obs, _ = self.test_env.reset(seed=base_seed + ep)
-            state = eval_preprocessor.reset(obs)
+            state = self.preprocessor.reset(obs)
             done = False
             total_reward = 0.0
 
             while not done:
-                state_tensor = torch.from_numpy(np.asarray(state)).unsqueeze(0).to(self.device, non_blocking=True)
+                state_tensor = torch.from_numpy(np.asarray(state, dtype=np.float32)).unsqueeze(0).to(self.device, non_blocking=True)
                 with torch.no_grad():
                     action = int(self.q_net(state_tensor).argmax(dim=1).item())
                 next_obs, reward, terminated, truncated, _ = self.test_env.step(action)
                 done = terminated or truncated
                 total_reward += reward
-                state = eval_preprocessor.step(next_obs)
+                state = self.preprocessor.step(next_obs)
             rewards.append(total_reward)
-
         self.q_net.train()
         return float(np.mean(rewards))
 
@@ -337,8 +334,8 @@ class DQNAgent:
             next_q_values = self.target_net(next_states).max(dim=1)[0]
             target_q_values = rewards + (1.0 - dones) * self.gamma * next_q_values
 
-        # 使用 Smooth L1 (Huber) Loss 穩定視覺環境之梯度更新
-        loss = nn.functional.smooth_l1_loss(q_values, target_q_values)
+        td_error = target_q_values - q_values
+        loss = 0.5 * (td_error ** 2).mean()
 
         self.optimizer.zero_grad(set_to_none=True)
         loss.backward()
@@ -362,7 +359,7 @@ if __name__ == "__main__":
     parser.add_argument("--env-name", type=str, default="ALE/Pong-v5")
     parser.add_argument("--save-dir", type=str, default="./results/task2_pong_vanilla")
     parser.add_argument("--student-id", type=str, default="", help="Student ID for auto-saving LAB5_{ID}_task2.pt")
-    parser.add_argument("--wandb-project", type=str, default="DLP-Lab5-DQN-Pong")
+    parser.add_argument("--wandb-project", type=str, default="DLP-Lab5-DQN")
     parser.add_argument("--wandb-run-name", type=str, default="task2-pong-vanilla-dqn")
     parser.add_argument("--wandb-mode", type=str, default="online", choices=["online", "offline", "disabled"])
     parser.add_argument("--seed", type=int, default=42)
