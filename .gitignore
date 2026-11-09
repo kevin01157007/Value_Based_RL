@@ -1,1 +1,4 @@
 wandb/
+results/
+!results/task2_pong_vanilla/LAB5_315554051_task2.pt
+!results/task1_cartpole/LAB5_315554051_task1.pt
