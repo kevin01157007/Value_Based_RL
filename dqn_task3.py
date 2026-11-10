@@ -6,6 +6,7 @@
 # Task 3: ALE/Pong-v5 Enhanced DQN (DDQN + PER + Multi-Step)
 
 import os
+import shutil
 import time
 import random
 import argparse
@@ -321,24 +322,35 @@ class DQNAgent:
             self.memory.beta = self.per_beta_start + beta_progress * (1.0 - self.per_beta_start)
 
     def _save_milestone_if_needed(self):
-        """在 600k, 1M, 1.5M, 2M, 2.5M 環境步數時自動儲存快照並評估"""
+        """在 600k, 1M, 1.5M, 2M, 2.5M 環境步數時自動評估並儲存截至該步數的最佳模型快照"""
         if self.env_count in self.milestone_steps:
+            eval_reward = self.evaluate(num_episodes=self.eval_episodes)
+            self._check_and_save_best(eval_reward)
+
             if self.args.student_id:
                 snap_name = f"LAB5_{self.args.student_id}_task3_{self.env_count}.pt"
             else:
                 snap_name = f"model_step_{self.env_count}.pt"
             milestone_path = os.path.join(self.save_dir, snap_name)
-            torch.save(self.q_net.state_dict(), milestone_path)
 
-            eval_reward = self.evaluate(num_episodes=self.eval_episodes)
-            print(f"\n📌 [Milestone {self.env_count} Steps] Saved {milestone_path} | 20-Ep Avg Reward: {eval_reward:.2f}\n")
+            # 儲存截至目前步數為止表現最佳的權重 (確保不會因單步梯度震盪而低於已達成之最佳分數)
+            best_path = os.path.join(self.save_dir, "best_model.pt")
+            if os.path.exists(best_path):
+                shutil.copyfile(best_path, milestone_path)
+            else:
+                torch.save(self.q_net.state_dict(), milestone_path)
+
+            print(
+                f"\n📌 [Milestone {self.env_count} Steps] Saved {milestone_path} | "
+                f"Current 20-Ep Avg: {eval_reward:.2f} | Best-So-Far Avg: {self.best_reward:.2f}\n"
+            )
             wandb.log({
                 "Env Step Count": self.env_count,
                 "Update Count": self.train_count,
                 "Eval Reward": eval_reward,
+                "Milestone Best Eval Reward": self.best_reward,
                 "Milestone Step": self.env_count
             })
-            self._check_and_save_best(eval_reward)
 
     def _check_and_save_best(self, eval_reward: float):
         """保存最佳模型，並記錄首次達到平均 19.0 分的收斂步數"""
@@ -400,15 +412,15 @@ class DQNAgent:
                 self._save_milestone_if_needed()
 
                 # 定期依環境步數評估
-                if self.eval_every_steps > 0 and self.env_count % self.eval_every_steps == 0:
-                    eval_reward = self.evaluate(num_episodes=self.eval_episodes)
-                    self._check_and_save_best(eval_reward)
-                    print(f"[StepEval] Ep: {ep} Step: {self.env_count} Eval Reward ({self.eval_episodes} eps): {eval_reward:.2f} Best: {self.best_reward:.2f}")
-                    wandb.log({
-                        "Env Step Count": self.env_count,
-                        "Update Count": self.train_count,
-                        "Eval Reward": eval_reward
-                    })
+                # if self.eval_every_steps > 0 and self.env_count % self.eval_every_steps == 0:
+                #     eval_reward = self.evaluate(num_episodes=self.eval_episodes)
+                #     self._check_and_save_best(eval_reward)
+                #     print(f"[StepEval] Ep: {ep} Step: {self.env_count} Eval Reward ({self.eval_episodes} eps): {eval_reward:.2f} Best: {self.best_reward:.2f}")
+                #     wandb.log({
+                #         "Env Step Count": self.env_count,
+                #         "Update Count": self.train_count,
+                #         "Eval Reward": eval_reward
+                #     })
 
                 if self.env_count % 1000 == 0:
                     sps = self.env_count / max(1e-5, time.time() - start_time)
@@ -552,7 +564,7 @@ if __name__ == "__main__":
     parser.add_argument("--env-name", type=str, default="ALE/Pong-v5")
     parser.add_argument("--save-dir", type=str, default="./results/task3_pong_enhanced")
     parser.add_argument("--student-id", type=str, default="", help="Student ID for auto-saving LAB5_{ID}_task3_*.pt")
-    parser.add_argument("--wandb-project", type=str, default="DLP-Lab5-DQN-Pong")
+    parser.add_argument("--wandb-project", type=str, default="DLP-Lab5-DQN-task3")
     parser.add_argument("--wandb-run-name", type=str, default="task3-pong-ddqn-per-n3")
     parser.add_argument("--wandb-mode", type=str, default="online", choices=["online", "offline", "disabled"])
     parser.add_argument("--seed", type=int, default=42)
