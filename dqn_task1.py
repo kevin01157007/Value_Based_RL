@@ -32,11 +32,6 @@ def init_weights(m: nn.Module):
 
 
 class DQN(nn.Module):
-    """
-    Task 1 (CartPole-v1) 專用 Deep Q-Network：
-    - 輸入維度為狀態空間維度 (CartPole 為 4)，輸出維度為動作數量 (CartPole 為 2)。
-    - 屬性名稱 `self.network` 與 `test_model.py` (use_cnn=False) 完全一致，確保權重檔 (.pt) 可直接載入測試。
-    """
     def __init__(self, input_dim: int, num_actions: int):
         super(DQN, self).__init__()
         ########## YOUR CODE HERE (5~10 lines) ##########
