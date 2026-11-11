@@ -2,11 +2,4 @@ wandb/
 
 eval_videos/
 
-*.pt
-!results/task2_pong_vanilla/LAB5_315554051_task2.pt
-!results/task1_cartpole/LAB5_315554051_task1.pt
-!results/task3_pong_enhanced/LAB5_315554051_task3_600000.pt
-!results/task3_pong_enhanced/LAB5_315554051_task3_1000000.pt
-!results/task3_pong_enhanced/LAB5_315554051_task3_1500000.pt
-!results/task3_pong_enhanced/LAB5_315554051_task3_2000000.pt
-!results/task3_pong_enhanced/LAB5_315554051_task3_2500000.pt
+results/
