@@ -1,7 +1,5 @@
-# python dqn_task2.py --student-id 315554051
-# python test_model_task_2.py --model-path results/task2_pong_vanilla/best_model.pt
-
-# python dqn_task3.py --student-id 315554051
+python test_model_task_1.py --model-path results/task1_cartpole/LAB5_315554051_task1.pt
+python test_model_task_2.py --model-path results/task2_pong_vanilla/LAB5_315554051_task2.pt
 
 # # 移除 PER (保留 DDQN + 3-Step)
 # python dqn_task3.py --no-per --wandb-run-name ablation-no-per --save-dir ./results/ablation_no_per
