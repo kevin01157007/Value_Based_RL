@@ -132,5 +132,4 @@ python src/dqn_task3.py --no-ddqn --wandb-run-name ablation-no-ddqn --save-dir .
 ## Full Report
 
 For detailed mathematical formulations, implementation walkthroughs, and milestone evaluation results (600k / 1M / 1.5M / 2M / 2.5M steps), please refer to:
-- Markdown Report: [doc/LAB5_315554051.md](doc/LAB5_315554051.md)
 - PDF Report: [doc/LAB5_315554051.pdf](doc/LAB5_315554051.pdf)
